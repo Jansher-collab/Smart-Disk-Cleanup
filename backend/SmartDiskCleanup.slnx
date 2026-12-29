@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SmartDiskCleanup.API/SmartDiskCleanup.API.csproj" />
+  <Project Path="SmartDiskCleanup.Core/SmartDiskCleanup.Core.csproj" />
+  <Project Path="SmartDiskCleanup.Infrastructure/SmartDiskCleanup.Infrastructure.csproj" />
+  <Project Path="SmartDiskCleanup.Tests/SmartDiskCleanup.Tests.csproj" />
+</Solution>

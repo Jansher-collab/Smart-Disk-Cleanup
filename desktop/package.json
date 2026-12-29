@@ -1,0 +1,73 @@
+{
+  "name": "smart-disk-cleanup-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Smart Disk Cleanup & Storage Analyzer desktop shell (Electron).",
+  "main": "src/main.js",
+  "author": "Smart Disk Cleanup",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "concurrently -k -n frontend,electron -c magenta,green \"npm:dev:frontend\" \"npm:dev:electron\"",
+    "dev:backend": "dotnet run --project ../backend/SmartDiskCleanup.API/SmartDiskCleanup.API.csproj --no-launch-profile --urls http://127.0.0.1:5295",
+    "dev:frontend": "npm --prefix ../frontend run dev",
+    "dev:electron": "wait-on http://localhost:5173 && cross-env SMARTDISK_MODE=dev FRONTEND_DEV_URL=http://localhost:5173 BACKEND_PORT=5295 electron .",
+    "start": "cross-env SMARTDISK_MODE=dev FRONTEND_DEV_URL=http://localhost:5173 BACKEND_PORT=5295 electron .",
+    "build:frontend": "npm --prefix ../frontend run build",
+    "build:backend": "dotnet publish ../backend/SmartDiskCleanup.API/SmartDiskCleanup.API.csproj -c Release -o ../backend/publish",
+    "prepare:frontend": "npm run build:frontend && node scripts/copy-assets.js frontend",
+    "prepare:backend": "npm run build:backend && node scripts/copy-assets.js backend",
+    "prepare:assets": "npm run prepare:frontend && npm run prepare:backend",
+    "start:prod": "npm run prepare:assets && cross-env SMARTDISK_MODE=production BACKEND_PORT=5295 electron .",
+    "package:win": "npm run prepare:assets && electron-builder --win nsis --x64",
+    "check": "node -e \"require('./src/backendManager'); require('./src/paths'); console.log('desktop config ok')\""
+  },
+  "build": {
+    "appId": "com.smartdiskcleanup.desktop",
+    "productName": "Smart Disk Cleanup",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/frontend",
+        "to": "frontend"
+      },
+      {
+        "from": "resources/backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!**/*.pdb"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "SmartDiskCleanup-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "packElevateHelper": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "wait-on": "^9.5.1"
+  }
+}

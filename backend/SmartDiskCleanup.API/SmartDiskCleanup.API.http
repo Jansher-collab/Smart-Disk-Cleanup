@@ -1,0 +1,216 @@
+﻿@SmartDiskCleanup.API_HostAddress = http://localhost:5295
+
+### Health check
+GET {{SmartDiskCleanup.API_HostAddress}}/health
+Accept: application/json
+
+### System info
+GET {{SmartDiskCleanup.API_HostAddress}}/api/system/info
+Accept: application/json
+
+### All drives
+GET {{SmartDiskCleanup.API_HostAddress}}/api/drives
+Accept: application/json
+
+### Storage summary
+GET {{SmartDiskCleanup.API_HostAddress}}/api/drives/summary
+Accept: application/json
+
+### Single drive
+GET {{SmartDiskCleanup.API_HostAddress}}/api/drives/C:
+Accept: application/json
+
+### Recent scans
+GET {{SmartDiskCleanup.API_HostAddress}}/api/scans?limit=20
+Accept: application/json
+
+### Start drive scan
+POST {{SmartDiskCleanup.API_HostAddress}}/api/scans
+Content-Type: application/json
+
+{
+  "driveName": "C:"
+}
+
+### Scan progress (replace with returned scanId)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/scans/000000000000000000000000
+Accept: application/json
+
+### Cancel scan (replace with returned scanId)
+POST {{SmartDiskCleanup.API_HostAddress}}/api/scans/000000000000000000000000/cancel
+
+### Large File Finder: start scan (100 MB threshold)
+POST {{SmartDiskCleanup.API_HostAddress}}/api/large-files/scans
+Content-Type: application/json
+
+{
+  "driveName": "C:",
+  "minSizeBytes": 104857600
+}
+
+### Large File Finder: progress
+GET {{SmartDiskCleanup.API_HostAddress}}/api/large-files/scans/000000000000000000000000
+Accept: application/json
+
+### Large File Finder: results
+GET {{SmartDiskCleanup.API_HostAddress}}/api/large-files/scans/000000000000000000000000/results
+Accept: application/json
+
+### Large File Finder: cancel
+POST {{SmartDiskCleanup.API_HostAddress}}/api/large-files/scans/000000000000000000000000/cancel
+
+### Temporary Files Scanner: locations
+GET {{SmartDiskCleanup.API_HostAddress}}/api/temp-files/locations
+Accept: application/json
+
+### Temporary Files Scanner: start scan (All | UserTemp | WindowsTemp)
+POST {{SmartDiskCleanup.API_HostAddress}}/api/temp-files/scans
+Content-Type: application/json
+
+{
+  "scope": "All"
+}
+
+### Temporary Files Scanner: progress
+GET {{SmartDiskCleanup.API_HostAddress}}/api/temp-files/scans/000000000000000000000000
+Accept: application/json
+
+### Temporary Files Scanner: results
+GET {{SmartDiskCleanup.API_HostAddress}}/api/temp-files/scans/000000000000000000000000/results
+Accept: application/json
+
+### Temporary Files Scanner: cancel
+POST {{SmartDiskCleanup.API_HostAddress}}/api/temp-files/scans/000000000000000000000000/cancel
+
+### Duplicate File Finder: start scan (size prefilter + SHA-256)
+POST {{SmartDiskCleanup.API_HostAddress}}/api/duplicates/scans
+Content-Type: application/json
+
+{
+  "driveName": "C:",
+  "minSizeBytes": 1048576,
+  "maxFileSizeBytes": 536870912
+}
+
+### Duplicate File Finder: progress
+GET {{SmartDiskCleanup.API_HostAddress}}/api/duplicates/scans/000000000000000000000000
+Accept: application/json
+
+### Duplicate File Finder: results
+GET {{SmartDiskCleanup.API_HostAddress}}/api/duplicates/scans/000000000000000000000000/results
+Accept: application/json
+
+### Duplicate File Finder: cancel
+POST {{SmartDiskCleanup.API_HostAddress}}/api/duplicates/scans/000000000000000000000000/cancel
+
+### Safe Cleanup Manager: candidates (live revalidation)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/cleanup/candidates
+Accept: application/json
+
+### Safe Cleanup Manager: validate selection (read-only)
+POST {{SmartDiskCleanup.API_HostAddress}}/api/cleanup/validate
+Content-Type: application/json
+
+{
+  "confirm": false,
+  "useRecycleBin": true,
+  "items": [
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Temp\\example.tmp",
+      "expectedSizeBytes": 1024,
+      "expectedModifiedAtUtc": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
+
+### Safe Cleanup Manager: start cleanup (Recycle Bin only, explicit confirmation)
+POST {{SmartDiskCleanup.API_HostAddress}}/api/cleanup
+Content-Type: application/json
+
+{
+  "confirm": true,
+  "useRecycleBin": true,
+  "items": [
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Temp\\example.tmp",
+      "expectedSizeBytes": 1024,
+      "expectedModifiedAtUtc": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
+
+### Safe Cleanup Manager: progress
+GET {{SmartDiskCleanup.API_HostAddress}}/api/cleanup/000000000000000000000000
+Accept: application/json
+
+### Safe Cleanup Manager: cancel
+POST {{SmartDiskCleanup.API_HostAddress}}/api/cleanup/000000000000000000000000/cancel
+
+### Safe Cleanup Manager: result
+GET {{SmartDiskCleanup.API_HostAddress}}/api/cleanup/000000000000000000000000/result
+Accept: application/json
+
+### Safe Cleanup Manager: history
+GET {{SmartDiskCleanup.API_HostAddress}}/api/cleanup/history?limit=10
+Accept: application/json
+
+### Settings: get persisted settings (safe defaults on first run)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/settings
+Accept: application/json
+
+### Settings: update persisted settings
+PUT {{SmartDiskCleanup.API_HostAddress}}/api/settings
+Content-Type: application/json
+
+{
+  "confirmBeforeCleanup": true,
+  "sendToRecycleBin": true,
+  "protectSystemFiles": true,
+  "requireExplicitAcknowledgement": true,
+  "showCleanupWarnings": true,
+  "largeFileThresholdBytes": 104857600,
+  "duplicateMinSizeBytes": 1048576,
+  "defaultTempScanScope": "All",
+  "defaultDriveName": "C:",
+  "dashboardRefreshSeconds": 60,
+  "showCategoryChart": true,
+  "showRecentScans": true,
+  "defaultReportFormat": "csv",
+  "defaultHistoryPageSize": 20,
+  "includeErrorSamplesInReports": false,
+  "enableAnimations": true,
+  "reducedMotion": false
+}
+
+### Scan history (search/filter/sort/pagination)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/history/scans?page=1&pageSize=20&sortBy=date&sortDirection=desc
+Accept: application/json
+
+### Scan history detail (replace with real scanId)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/history/scans/000000000000000000000000
+Accept: application/json
+
+### Cleanup history (search/filter/sort/pagination)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/history/cleanups?page=1&pageSize=20&sortBy=date&sortDirection=desc
+Accept: application/json
+
+### Cleanup history detail (replace with real cleanupId)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/history/cleanups/000000000000000000000000
+Accept: application/json
+
+### Storage report (real persisted data)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/reports
+Accept: application/json
+
+### Analytics dashboard (real persisted data)
+GET {{SmartDiskCleanup.API_HostAddress}}/api/reports/analytics
+Accept: application/json
+
+### Export report as CSV
+GET {{SmartDiskCleanup.API_HostAddress}}/api/reports/export?format=csv
+Accept: text/csv
+
+### Export report as PDF
+GET {{SmartDiskCleanup.API_HostAddress}}/api/reports/export?format=pdf
+Accept: application/pdf
+
